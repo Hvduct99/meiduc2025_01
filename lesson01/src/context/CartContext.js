@@ -74,9 +74,17 @@ export const CartProvider = ({ children }) => {
     }
   }, []);
 
-  // Save cart to localStorage whenever it changes
+  // Save cart to localStorage with debounce (optimize performance)
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(state));
+    const timeoutId = setTimeout(() => {
+      try {
+        localStorage.setItem('cart', JSON.stringify(state));
+      } catch (error) {
+        console.error('Failed to save cart to localStorage', error);
+      }
+    }, 300); // Debounce 300ms
+
+    return () => clearTimeout(timeoutId);
   }, [state]);
 
   const value = {
